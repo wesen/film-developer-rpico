@@ -6,6 +6,11 @@
 #ifndef FREERTOS_CONFIG_H
 #define FREERTOS_CONFIG_H
 
+/* Map FreeRTOS port interrupt handlers to RP2040/CMSIS names used by the SDK */
+#define vPortSVCHandler     SVC_Handler
+#define xPortPendSVHandler  PendSV_Handler
+#define xPortSysTickHandler SysTick_Handler
+
 /* Hardware description */
 /* RP2040 runs at 125MHz by default */
 #define configCPU_CLOCK_HZ                          (125000000UL)
