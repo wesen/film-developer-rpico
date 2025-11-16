@@ -11,6 +11,8 @@ Intent: long-term
 Owners:
     - manuel
 RelatedFiles:
+    - Path: .gitmodules
+      Note: Git submodule configuration for pico-sdk and FreeRTOS-Kernel
     - Path: /home/manuel/code/wesen/corporate-headquarters/film-developer-rpico/ttmp/2025/11/16/FILM-DEV-RTOS-001-rtos-hello-world/design-doc/01-hello-world-scope-structure.md
       Note: Scope
     - Path: /home/manuel/code/wesen/corporate-headquarters/film-developer-rpico/ttmp/2025/11/16/FILM-DEV-RTOS-001-rtos-hello-world/playbook/01-freertos-hello-world-on-raspberry-pi-pico.md
@@ -19,10 +21,30 @@ RelatedFiles:
       Note: Curated links and CMake snippets for FreeRTOS on RP2040
     - Path: /home/manuel/code/wesen/corporate-headquarters/film-developer-rpico/ttmp/2025/11/16/FILM-DEV-RTOS-001-rtos-hello-world/various/gpt-5-pro-free-rtos-design.md
       Note: Deep-dive notes mapping MicroPython project to C++/FreeRTOS
+    - Path: FreeRTOS-Kernel
+      Note: Git submodule for FreeRTOS Kernel (V10.4.0)
+    - Path: build/pico_freertos_led_tutorial.uf2
+      Note: Built firmware ready for flashing
+    - Path: pico-sdk
+      Note: Git submodule for Raspberry Pi Pico SDK (version 2.2.0)
+    - Path: rtos/led-tutorial/CMakeLists.txt
+      Note: CMake build configuration for FreeRTOS LED tutorial example
+    - Path: rtos/led-tutorial/FreeRTOSConfig.h
+      Note: FreeRTOS configuration file for RP2040 with minimal settings
+    - Path: rtos/led-tutorial/README.md
+      Note: Documentation and build instructions for the LED tutorial
+    - Path: rtos/led-tutorial/src/main.c
+      Note: Main source file implementing FreeRTOS task that blinks LED and prints over USB serial
+    - Path: ttmp/2025/11/16/FILM-DEV-RTOS-001-rtos-hello-world/various/01-implementation-diary-led-tutorial.md
+      Note: Implementation diary documenting LED tutorial creation
 ExternalSources: []
 Summary: Bring up FreeRTOS on Raspberry Pi Pico and run a blinking LED task with USB serial logs.
 LastUpdated: 2025-11-16T15:08:53.540919539-05:00
 ---
+
+
+
+
 
 
 
