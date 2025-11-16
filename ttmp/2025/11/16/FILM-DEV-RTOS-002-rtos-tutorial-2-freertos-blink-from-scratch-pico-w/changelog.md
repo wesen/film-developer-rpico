@@ -49,3 +49,8 @@ Instrumented xTaskCreate status (error pattern: 2 short blinks) and added HardFa
 
 Switched post-create and error patterns to busy_wait_ms to avoid dependence on interrupts; forced portENABLE_INTERRUPTS() after xTaskCreate; increased FreeRTOS heap to 32KB.
 
+
+## 2025-11-16
+
+Bisection: all toggles stable (portENABLE_INTERRUPTS, busy_wait vs sleep, stack size, heap size). Root fix likely FreeRTOSConfig.h updates (configENABLE_MPU=0 and tick width). Enabled scheduler; blink task runs.
+

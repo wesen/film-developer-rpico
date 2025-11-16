@@ -6,16 +6,34 @@
    Wire: GP2 -> resistor -> LED -> GND. */
 #define LED_PIN 2
 
+#ifndef BLINK_STACK_WORDS
+#define BLINK_STACK_WORDS 512
+#endif
+#ifndef USE_PORT_ENABLE_AFTER_CREATE
+#define USE_PORT_ENABLE_AFTER_CREATE 1
+#endif
+#ifndef USE_BUSY_WAIT
+#define USE_BUSY_WAIT 1
+#endif
+
+static inline void diag_delay_ms(uint32_t ms) {
+#if USE_BUSY_WAIT
+    busy_wait_ms(ms);
+#else
+    sleep_ms(ms);
+#endif
+}
+
 // Simple HardFault indicator: 4 quick blinks then pause, repeats
 void isr_hardfault(void) {
     while (1) {
         for (int i = 0; i < 4; ++i) {
             gpio_put(LED_PIN, 1);
-            sleep_ms(100);
+            diag_delay_ms(100);
             gpio_put(LED_PIN, 0);
-            sleep_ms(100);
+            diag_delay_ms(100);
         }
-        sleep_ms(800);
+        diag_delay_ms(800);
     }
 }
 
@@ -52,14 +70,16 @@ int main(void)
     BaseType_t create_result = xTaskCreate(
         blink_task,            // Task function
         "blink",               // Name (for debugging)
-        512,                   // Stack depth (words, not bytes) - larger to rule out undersize issues
+        BLINK_STACK_WORDS,     // Stack depth (words, not bytes)
         NULL,                  // Parameter
         tskIDLE_PRIORITY + 1,  // Priority
         NULL                   // Task handle
     );
 
     // Make sure interrupts are enabled before any SDK sleep, in case a prior critical section was left masked.
+#if USE_PORT_ENABLE_AFTER_CREATE
     portENABLE_INTERRUPTS();
+#endif
 
     // If task creation failed, show a distinct error pattern and halt here.
     if (create_result != pdPASS) {
@@ -67,11 +87,11 @@ int main(void)
             // 2 quick blinks, pause
             for (int k = 0; k < 2; ++k) {
                 gpio_put(LED_PIN, 1);
-                busy_wait_ms(120);
+                diag_delay_ms(120);
                 gpio_put(LED_PIN, 0);
-                busy_wait_ms(120);
+                diag_delay_ms(120);
             }
-            busy_wait_ms(800);
+            diag_delay_ms(800);
         }
     }
 
@@ -82,9 +102,9 @@ int main(void)
     // As a crude indicator, fast-blink using bare-metal delay.
     while (1) {
         gpio_put(LED_PIN, 1);
-        busy_wait_ms(400);
+        diag_delay_ms(400);
         gpio_put(LED_PIN, 0);
-        busy_wait_ms(400);
+        diag_delay_ms(400);
     }
 }
 
