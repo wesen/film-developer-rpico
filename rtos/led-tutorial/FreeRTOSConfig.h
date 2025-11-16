@@ -13,11 +13,12 @@
 /* Scheduling behavior */
 #define configTICK_RATE_HZ                          (1000)  /* 1ms tick */
 #define configUSE_PREEMPTION                        1
-#define configUSE_TIME_SLICING                     0
+#define configUSE_TIME_SLICING                     1
 #define configMAX_PRIORITIES                       5
-#define configMINIMAL_STACK_SIZE                   (128)
+#define configMINIMAL_STACK_SIZE                   (256)
 #define configMAX_TASK_NAME_LEN                    16
-#define configTICK_TYPE_WIDTH_IN_BITS              TICK_TYPE_WIDTH_32_BITS
+/* Use 32-bit ticks on RP2040 (older kernel branch compatibility) */
+#define configUSE_16_BIT_TICKS                     0
 #define configIDLE_SHOULD_YIELD                    1
 #define configTASK_NOTIFICATION_ARRAY_ENTRIES      1
 
@@ -30,7 +31,7 @@
 /* Software timers */
 #define configUSE_TIMERS                           1
 #define configTIMER_TASK_PRIORITY                  (configMAX_PRIORITIES - 1)
-#define configTIMER_TASK_STACK_DEPTH               configMINIMAL_STACK_SIZE
+#define configTIMER_TASK_STACK_DEPTH               (256)
 #define configTIMER_QUEUE_LENGTH                   10
 
 /* Event groups and stream buffers */
@@ -45,10 +46,12 @@
 
 /* MPU configuration - RP2040 doesn't have MPU */
 #define configENABLE_MPU                           0
+/* RP2040 dual-core; run FreeRTOS on a single core */
+#define configNUMBER_OF_CORES                      1
 
 /* Hooks */
-#define configUSE_IDLE_HOOK                        0
-#define configUSE_TICK_HOOK                        0
+#define configUSE_IDLE_HOOK                        1
+#define configUSE_TICK_HOOK                        1
 #define configUSE_MALLOC_FAILED_HOOK               0
 #define configCHECK_FOR_STACK_OVERFLOW             2
 

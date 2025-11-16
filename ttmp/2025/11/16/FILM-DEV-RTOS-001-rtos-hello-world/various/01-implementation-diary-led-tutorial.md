@@ -352,3 +352,151 @@ Converted pico-sdk and FreeRTOS-Kernel from manually cloned directories to git s
 - Task 9: Record results and issues in changelog
 - Consider documenting submodule update process in README
 
+---
+
+## Date: 2025-11-16 (Evening) — RTOS bring-up + debug instrumentation
+
+### What I Did
+
+1) Switched to Pico W by default and added LED options
+- Set default board to `pico_w` in `rtos/led-tutorial/CMakeLists.txt`.
+- Added options:
+  - `LED_TUTORIAL_USE_CYW43` (OFF by default to force GPIO external LED)
+  - `LED_TUTORIAL_EXT_LED_PIN` (default 2 / GP2)
+- Enabled/disabled stdio as needed during tests.
+
+2) Created a minimal, no-RTOS sanity blink
+- Added `src/simple_blink.c` and a `pico_gpio_blink` target.
+- Verified external LED on GP2 blinks at 1 Hz (anode → resistor → GP2, cathode → GND).
+- Result: Works. Confirms wiring and board OK.
+
+3) FreeRTOS app: force external LED only, no USB
+- Disabled USB and UART stdio in the RTOS target to avoid host hangs.
+- Forced LED path to external GPIO; Wi‑Fi/CYW43 disabled.
+- Increased task stack to 1024; `configMINIMAL_STACK_SIZE` to 256; `configCHECK_FOR_STACK_OVERFLOW=2` already enabled.
+- Added a pre‑scheduler triple‑blink for sign-of-life (runs before the scheduler).
+
+4) FreeRTOS config refinements
+- 32-bit ticks via `configUSE_16_BIT_TICKS=0` (removed `configTICK_TYPE_WIDTH_IN_BITS` to avoid conflict).
+- Enabled time slicing.
+- Set `configNUMBER_OF_CORES=1` (RP2040 dual-core but FreeRTOS single-core).
+- Increased timer task stack depth to 256.
+- Enabled `configUSE_IDLE_HOOK=1` and `configUSE_TICK_HOOK=1` to instrument scheduling.
+
+5) Added scope-friendly debug pins
+- Defined:
+  - `DEBUG_PIN_TASK = GP3` (driven high during the “LED ON” half-cycle)
+  - `DEBUG_PIN_IDLE = GP4` (slow toggle in Idle hook)
+  - `DEBUG_PIN_TICK = GP5` (1 kHz pulse in Tick hook)
+- Initialized these pins in `main()` and produced toggles from hooks and the task.
+
+6) Vector wrapper adjustment for scheduler hooks
+- Added ISR wrapper functions (`isr_svcall`, `isr_pendsv`, `isr_systick`) mapping to SDK handler names to ensure correct linkage paths with the M0 port.
+- Fixed a duplicate Idle hook definition that caused a compile error.
+- Rebuilt successfully after mapping to `SVC_Handler`, `PendSV_Handler`, and `SysTick_Handler`.
+
+### What Worked
+- Minimal no-RTOS blink proved the board/wiring are good.
+- Pre‑scheduler triple‑blink shows the FreeRTOS binary runs to `main()`.
+- Build succeeds with ARM_CM0 port, correct heap, and our config.
+- Debug pins provide visibility for scheduler state on the scope.
+
+### What Didn’t Work / Issues
+- Initially, USB CDC caused host enumeration symptoms; disabling USB was necessary for clean testing.
+- The FreeRTOS task did not appear to run initially after pre‑blink; added hooks and debug pins to disambiguate:
+  - If `GP5` (tick) toggles at 1 kHz, then SysTick is firing.
+  - If `GP4` (idle) toggles slowly, then the scheduler is active.
+  - If `GP3` never toggles but `GP4/GP5` do, the task is not executing or not scheduled; investigate task stack/priority or vector handling.
+- Fixed a duplicate Idle hook and then built; also added vector wrapper to prefer SDK names.
+
+### What I Learned
+- Pico W LED requires CYW43; for simplest RTOS bring-up it’s cleaner to use an external GPIO LED first.
+- Keeping USB completely off removes a large source of noise while verifying scheduling.
+- Scope-based debug pins (task/idle/tick) provide unambiguous insight into scheduler state.
+- FreeRTOS kernel config on RP2040 is sensitive to tick width defines; use `configUSE_16_BIT_TICKS=0` with this kernel branch.
+
+### What To Do Next
+- On hardware, after flashing `pico_freertos_led_tutorial.uf2`, probe:
+  - `GP5` (tick): expect 1 kHz pulse. If missing, SysTick isn’t configured; fix vector/tick source.
+  - `GP4` (idle): expect slow toggling; if flat, scheduler isn’t switching to idle; check `vTaskStartScheduler` failure path (should fast-blink).
+  - `GP3` (task): should toggle during the 500 ms “on” interval; if flat but `GP4/GP5` are fine, check task creation/priority/stack.
+- If hooks show scheduler/tick are alive but task is not, try:
+  - Raise task priority above idle by one (`tskIDLE_PRIORITY + 1` is already set; test `+2` briefly).
+  - Increase task stack from 1024 to 1536.
+- After RTOS LED verified, re-enable USB CDC and verify enumeration.
+- Finally, switch to CYW43 LED path (`-DLED_TUTORIAL_USE_CYW43=ON`) to blink the Pico W onboard LED.
+
+---
+
+## Date: 2025-11-16 (Wrap-up) — Status and Next Steps
+
+### What Happened
+
+- Built and flashed both Pico and Pico W variants; LED still not blinking on hardware.
+- Disabled USB CDC and enabled UART to avoid host USB hang; no observable blink yet.
+- Implemented Pico vs Pico W LED handling (GPIO 25 vs CYW43), with `pico_w` build confirmed.
+- Reviewed and adjusted `FreeRTOSConfig.h`:
+  - Enabled time slicing, increased stack sizes, set 32-bit ticks correctly for this kernel branch.
+- Added a detailed debug playbook with scope and UART procedures.
+
+### What Likely Next
+
+- Verify code is running by adding a GP2 heartbeat and probing with the scope.
+- Use USB-serial adapter on GP0 (TX) to print early boot logs and `cyw43_arch_init()` result.
+- If scheduler appears stalled, increase task stack further and recheck overflow hooks.
+- After LED verified, re-enable USB CDC and confirm enumeration on host.
+- Sanity-check hardware path by flashing the SDK blink example for `pico_w`.
+
+### Notes
+
+- Pico W LED is not on GPIO 25; it must be driven via CYW43 after `cyw43_arch_init()`.
+- Keep UART wiring 3.3V TTL only (GP0 TX → adapter RX; common GND).
+
+---
+
+## Date: 2025-11-16 (Continued) - Pico W LED and USB CDC changes
+
+### Why cyw43 LED control
+
+- On regular Pico, the onboard LED is wired to GPIO 25 and can be toggled via `gpio_put(PICO_DEFAULT_LED_PIN, ...)`.
+- On Pico W, the onboard LED is driven by the CYW43 wireless chip, not a direct RP2040 GPIO. It must be controlled through the CYW43 driver using `cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, ...)`, and `cyw43_arch_init()` must be called first.
+- Therefore, the code was updated to:
+  - Use CYW43 LED control when `PICO_CYW43_SUPPORTED` is defined (i.e., when building for `pico_w`).
+  - Fall back to GPIO 25 when building for regular `pico`.
+- To exercise the Pico W LED path, reconfigure with:
+  - `cmake -S . -B build -G Ninja -DPICO_BOARD=pico_w`
+
+### USB CDC temporarily disabled
+
+- The host showed USB enumeration errors and the LED did not blink. To isolate issues unrelated to USB, USB CDC was disabled and UART stdio enabled.
+- This avoids any TinyUSB or host enumeration interactions while verifying basic RTOS scheduling and LED control.
+- Once LED blink is confirmed, we can re-enable USB CDC.
+
+### FreeRTOSConfig quick review
+
+- Current settings are intentionally minimal; relevant notes:
+  - `configTICK_RATE_HZ=1000` is fine for responsiveness; could be reduced to 100–500 for lower overhead.
+  - `configMINIMAL_STACK_SIZE=128` works, but many RP2040 ports use 256 words for more headroom.
+  - `configCHECK_FOR_STACK_OVERFLOW=2` is good; we provide the hook.
+  - `configENABLE_MPU=0` is correct for RP2040 (no MPU).
+  - We implemented `vApplicationGetIdleTaskMemory` and `vApplicationGetTimerTaskMemory` which matches typical recommendations.
+- If instability appears, first try:
+  - Increase `configMINIMAL_STACK_SIZE` to 256
+  - Increase the task stack for `hello_task` from 512 to 1024
+
+### What I Did
+
+1. Added conditional Pico W LED support via `cyw43_arch_*` APIs and guarded with `PICO_CYW43_SUPPORTED`.
+2. Disabled USB CDC and enabled UART stdio in CMake.
+3. Rebuilt firmware; produced UF2 successfully.
+
+### Next Steps
+
+- Reconfigure and rebuild for Pico W if that is the target:
+  - `cmake -S . -B build -G Ninja -DPICO_BOARD=pico_w`
+  - `cmake --build build`
+- Flash and verify:
+  - LED blinks at ~1 Hz (now via CYW43 on Pico W)
+  - If still no blink, raise task stack and `configMINIMAL_STACK_SIZE`
+- After LED is verified, re-enable USB CDC and retest enumeration.
+

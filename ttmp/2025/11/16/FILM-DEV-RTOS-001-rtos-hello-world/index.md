@@ -13,12 +13,30 @@ Owners:
 RelatedFiles:
     - Path: .gitmodules
       Note: Git submodule configuration for pico-sdk and FreeRTOS-Kernel
+    - Path: /home/manuel/code/wesen/corporate-headquarters/film-developer-rpico/rtos/led-tutorial/CMakeLists.txt
+      Note: Default pico_w
+    - Path: /home/manuel/code/wesen/corporate-headquarters/film-developer-rpico/rtos/led-tutorial/FreeRTOSConfig.h
+      Note: Tick/idle hooks on
+    - Path: /home/manuel/code/wesen/corporate-headquarters/film-developer-rpico/rtos/led-tutorial/build/pico_freertos_led_tutorial.uf2
+      Note: Latest Pico W UF2 artifact (UART stdio
+    - Path: /home/manuel/code/wesen/corporate-headquarters/film-developer-rpico/rtos/led-tutorial/src/main.c
+      Note: Added debug pins (GP3/GP4/GP5)
+    - Path: /home/manuel/code/wesen/corporate-headquarters/film-developer-rpico/ttmp/2025/11/16/FILM-DEV-RTOS-001-rtos-hello-world/analysis/01-rtos-led-not-blinking-bug-report.md
+      Note: Bug report and analysis for RTOS LED failure on Pico W (with scope plan)
     - Path: /home/manuel/code/wesen/corporate-headquarters/film-developer-rpico/ttmp/2025/11/16/FILM-DEV-RTOS-001-rtos-hello-world/design-doc/01-hello-world-scope-structure.md
       Note: Scope
     - Path: /home/manuel/code/wesen/corporate-headquarters/film-developer-rpico/ttmp/2025/11/16/FILM-DEV-RTOS-001-rtos-hello-world/playbook/01-freertos-hello-world-on-raspberry-pi-pico.md
       Note: 'Step-by-step bring-up: tools'
+    - Path: /home/manuel/code/wesen/corporate-headquarters/film-developer-rpico/ttmp/2025/11/16/FILM-DEV-RTOS-001-rtos-hello-world/playbook/02-debug-no-blink-on-pico-or-pico-w.md
+      Note: Debug playbook (scope + UART)
+    - Path: /home/manuel/code/wesen/corporate-headquarters/film-developer-rpico/ttmp/2025/11/16/FILM-DEV-RTOS-001-rtos-hello-world/playbook/03-external-led-wiring-pico-w.md
+      Note: External LED wiring instructions and pin map
+    - Path: /home/manuel/code/wesen/corporate-headquarters/film-developer-rpico/ttmp/2025/11/16/FILM-DEV-RTOS-001-rtos-hello-world/playbook/work-on-film-dev-rtos-001.md
+      Note: Handover prompt and workflow for next agent
     - Path: /home/manuel/code/wesen/corporate-headquarters/film-developer-rpico/ttmp/2025/11/16/FILM-DEV-RTOS-001-rtos-hello-world/reference/01-freertos-rp2040-resources.md
       Note: Curated links and CMake snippets for FreeRTOS on RP2040
+    - Path: /home/manuel/code/wesen/corporate-headquarters/film-developer-rpico/ttmp/2025/11/16/FILM-DEV-RTOS-001-rtos-hello-world/various/01-implementation-diary-led-tutorial.md
+      Note: Diary updated with full RTOS bring-up and debug notes
     - Path: /home/manuel/code/wesen/corporate-headquarters/film-developer-rpico/ttmp/2025/11/16/FILM-DEV-RTOS-001-rtos-hello-world/various/gpt-5-pro-free-rtos-design.md
       Note: Deep-dive notes mapping MicroPython project to C++/FreeRTOS
     - Path: FreeRTOS-Kernel
@@ -35,12 +53,20 @@ RelatedFiles:
       Note: Documentation and build instructions for the LED tutorial
     - Path: rtos/led-tutorial/src/main.c
       Note: Main source file implementing FreeRTOS task that blinks LED and prints over USB serial
+    - Path: ttmp/2025/11/16/FILM-DEV-RTOS-001-rtos-hello-world/playbook/02-debug-no-blink-on-pico-or-pico-w.md
+      Note: Step-by-step debug playbook using scope and UART serial
     - Path: ttmp/2025/11/16/FILM-DEV-RTOS-001-rtos-hello-world/various/01-implementation-diary-led-tutorial.md
       Note: Implementation diary documenting LED tutorial creation
 ExternalSources: []
 Summary: Bring up FreeRTOS on Raspberry Pi Pico and run a blinking LED task with USB serial logs.
 LastUpdated: 2025-11-16T15:08:53.540919539-05:00
 ---
+
+
+
+
+
+
 
 
 
