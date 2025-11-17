@@ -69,3 +69,13 @@ Root cause: SDK version vars undefined during pico_init_pioasm due to FreeRTOS i
 
 - /home/manuel/code/wesen/corporate-headquarters/film-developer-rpico/ttmp/2025/11/16/FILM-DEV-RTOS-003-rtos-tutorial-3-correct-freertos-blink-with-official-rp2040-port/analysis/01-bug-report-pico-sdk-cmake-build-failure.md — Findings recorded
 
+
+## 2025-11-16
+
+Build unblocked: fixed SDK configure (pioasm version context), corrected import order, enabled FreeRTOS features (event groups, timers). Produced freertos_blink_3.elf. Added diary and a start-to-finish playbook.
+
+### Related Files
+
+- /home/manuel/code/wesen/corporate-headquarters/film-developer-rpico/ttmp/2025/11/16/FILM-DEV-RTOS-003-rtos-tutorial-3-correct-freertos-blink-with-official-rp2040-port/playbook/01-rp2040-freertos-from-scratch.md — Playbook
+- /home/manuel/code/wesen/corporate-headquarters/film-developer-rpico/ttmp/2025/11/16/FILM-DEV-RTOS-003-rtos-tutorial-3-correct-freertos-blink-with-official-rp2040-port/various/02-implementation-diary-build-unblock-and-rp2040-port.md — Diary
+
