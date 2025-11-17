@@ -96,7 +96,7 @@ int main(void)
     }
 
     // Start the FreeRTOS scheduler (never returns on success).
-    // vTaskStartScheduler();
+    vTaskStartScheduler();
 
     // If we get here, the scheduler failed to start (e.g. not enough heap).
     // As a crude indicator, fast-blink using bare-metal delay.
