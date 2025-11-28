@@ -1,3 +1,13 @@
+try:
+    import os
+    import sys
+    if hasattr(os, "path") and "__file__" in globals():
+        _REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+        if _REPO_ROOT not in sys.path:
+            sys.path.insert(0, _REPO_ROOT)
+except Exception:
+    pass
+
 from lib.display import Display
 from lib.async_buttons import GhostDebouncedButton
 import uasyncio as asyncio

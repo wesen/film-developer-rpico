@@ -11,5 +11,9 @@
     ],
     "python.analysis.extraPaths": [
         "~/.micropico-stubs/included"
+    ],
+    "micropico.syncFolder": "projects/tds_probe",
+    "micropico.additionalSyncFolders": [
+        "lib"
     ]
 }

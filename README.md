@@ -9,20 +9,39 @@ Minimal on-device UI for a film development timer on Raspberry Pi Pico W with:
 
 ```text
 film-developer/
-  main.py
   lib/
     display.py   # 21×8 text grid wrapper
     sh1107.py    # minimal SH1107 SPI driver
     input.py     # 3-button debounce/events
     temp.py      # DS18B20 helper
     ui.py        # Splash/Main/Menu/Timer stub
+  projects/
+    ui_mvp/
+      main.py    # primary UI/temperature loop
+      README.md
+    tds_probe/
+      main.py    # ADC->TDS logger with UART streaming
+      README.md
 ```
+
+Each project keeps its own `main.py` under `projects/<name>/`. Shared modules stay inside `lib/`, so adding a new project is as simple as creating another subdirectory in `projects/` and pointing its entrypoint at the same helpers.
 
 Run loop entrypoint:
 ```bash
-python3 film-developer/main.py
+python3 -m projects.ui_mvp.main
 ```
-(On-device you’ll deploy these as `main.py` + `lib/` to MicroPython.)
+(On-device deploy `projects/ui_mvp/main.py` as your board’s `main.py` along with the shared `lib/` folder.)
+
+### Project-specific docs
+
+- `projects/ui_mvp/README.md`: wiring, pinout diagram, and deployment notes for the UI MVP firmware.
+- `projects/tds_probe/README.md`: wiring, pinout diagram, and deployment notes for the TDS logger.
+
+### TDS probe project
+
+- Copy `projects/tds_probe/main.py` to your Pico as `main.py`.
+- Wire the TDS sensor output to `GP26` (ADC0) and provide 3V3/GND as recommended by the probe vendor.
+- UART0 TX on `GP0` streams readings at 115200 baud so an external logger can capture `raw/V/TDS` triplets while the USB REPL mirrors the same output.
 
 ## Wiring (Pins)
 
