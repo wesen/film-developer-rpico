@@ -22,6 +22,9 @@ film-developer/
     tds_probe/
       main.py    # ADC->TDS logger with UART streaming
       README.md
+    tds_temp_probe/
+      main.py    # TDS logger + DS18B20 compensation
+      README.md
 ```
 
 Each project keeps its own `main.py` under `projects/<name>/`. Shared modules stay inside `lib/`, so adding a new project is as simple as creating another subdirectory in `projects/` and pointing its entrypoint at the same helpers.
@@ -36,12 +39,19 @@ python3 -m projects.ui_mvp.main
 
 - `projects/ui_mvp/README.md`: wiring, pinout diagram, and deployment notes for the UI MVP firmware.
 - `projects/tds_probe/README.md`: wiring, pinout diagram, and deployment notes for the TDS logger.
+- `projects/tds_temp_probe/README.md`: wiring and deployment for the compensated TDS + DS18B20 logger.
 
 ### TDS probe project
 
 - Copy `projects/tds_probe/main.py` to your Pico as `main.py`.
 - Wire the TDS sensor output to `GP26` (ADC0) and provide 3V3/GND as recommended by the probe vendor.
 - UART0 TX on `GP0` streams readings at 115200 baud so an external logger can capture `raw/V/TDS` triplets while the USB REPL mirrors the same output.
+
+### TDS + temperature compensation project
+
+- Copy `projects/tds_temp_probe/main.py` (plus `lib/`) to the Pico.
+- Wire both the TDS probe (ADC0) and DS18B20 temperature sensor (GP22 + 4.7 kΩ pull-up) to match the film developer hardware.
+- Logs include live temperature so the polynomial compensation stays accurate as the bath changes temperature.
 
 ## Wiring (Pins)
 
