@@ -4,3 +4,9 @@
 [submodule "FreeRTOS-Kernel"]
 	path = FreeRTOS-Kernel
 	url = https://github.com/FreeRTOS/FreeRTOS-Kernel.git
+[submodule "pico-freertos-sample"]
+	path = pico-freertos-sample
+	url = ssh://git@github.com/yunkya2/pico-freertos-sample
+[submodule "pico-examples"]
+	path = pico-examples
+	url = ssh://git@github.com/raspberrypi/pico-examples
