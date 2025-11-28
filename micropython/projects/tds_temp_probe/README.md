@@ -33,8 +33,8 @@ Keep USB connector at top when mapping pins.                    │
 
 ## Deployment
 
-1. Copy `projects/tds_temp_probe/main.py` to the Pico as `main.py`.
-2. Copy the shared `lib/` directory so the DS18B20 helper is available.
+1. Copy `micropython/projects/tds_temp_probe/main.py` to the Pico as `main.py`.
+2. Copy the shared `micropython/lib/` directory so the DS18B20 helper is available.
 3. Open the USB REPL or attach a USB‑UART adapter to `GP0` (115200 baud) to capture the `raw/V/temp/TDS` lines.
 4. Adjust `TDS_SCALING`, `TEMP_PIN`, or UART settings inside `main.py` for your hardware layout.
 

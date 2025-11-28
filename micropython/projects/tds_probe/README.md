@@ -29,8 +29,8 @@ Keep USB connector at top when mapping pins.                    │
 
 ## Deployment
 
-1. Copy `projects/tds_probe/main.py` to the Pico as `main.py`.
-2. The shared `lib/` folder is not required for this project, but copying it is harmless.
+1. Copy `micropython/projects/tds_probe/main.py` to the Pico as `main.py`.
+2. The shared `micropython/lib/` folder is not required for this project, but copying it is harmless.
 3. Open the USB REPL or attach a USB‑UART adapter to `GP0` (115200 baud) to capture `raw/V/TDS` readings.
 4. Adjust `TEMPERATURE_C`, `TDS_SCALING`, and UART pin settings in `main.py` as needed for your hardware.
 

@@ -1,6 +1,6 @@
 # UI MVP Project
 
-Minimal on-device UI for film development timers with SH1107 OLED, three buttons, and DS18B20 temperature monitoring.
+Minimal on-device UI for film development timers with SH1107 OLED, three buttons, DS18B20 temperature monitoring, and live TDS readings on the main screen.
 
 ## Pinout Summary
 
@@ -18,6 +18,9 @@ Minimal on-device UI for film development timers with SH1107 OLED, three buttons
 | DS18B20 VCC       | 3V3      | Power                                   |
 | DS18B20 GND       | GND      | Common ground                           |
 | Optional LEDs     | GP10/11/12 | Used by `main2` demo                   |
+| TDS analog out    | GP26       | Connect probe signal (ADC0)            |
+| TDS VCC           | 3V3        | Probe/excitation supply (per vendor)   |
+| TDS GND           | GND        | Common ground                          |
 
 ## ASCII Pin Diagram
 
@@ -29,6 +32,8 @@ GP19 (MOSI) ──> OLED DIN      GP20 ──> OLED DC                   │
 GP17        ──> OLED CS       GP22 ──> DS18B20 DATA + 4.7k→3V3   │
 GP14        ──> BTN1 → GND    GP15 ──> BTN2 → GND                │
 GP16        ──> BTN3 → GND    3V3  ──> OLED VCC / DS18B20 VCC    │
+GP26        ──> TDS analog out                                   │
+3V3         ──> TDS VCC / OLED VCC / DS18B20 VCC                 │
 GND         ──> All returns                                      │
 Optional: GP10/11/12 → LEDs (through resistors)                  │
                                                                 │
@@ -37,9 +42,9 @@ Bottom edge = USB connector facing up                           │
 
 ## Deployment
 
-1. Copy `projects/ui_mvp/main.py` to the Pico as `main.py`.
-2. Copy the shared `lib/` directory alongside it.
+1. Copy `micropython/projects/ui_mvp/main.py` to the Pico as `main.py`.
+2. Copy the shared `micropython/lib/` directory alongside it.
 3. Reset or soft-reset (`Ctrl+D`) to start the UI loop.
 
-For host testing, run `python3 -m projects.ui_mvp.main` (requires `machine` stubs or mocks).
+For host testing, run `python3 -m micropython.projects.ui_mvp.main` (requires `machine` stubs or mocks).
 

@@ -1,20 +1,22 @@
 {
-    "python.languageServer": "None",
+    "python.languageServer": "Pylance",
     "python.analysis.typeCheckingMode": "basic",
     "python.analysis.diagnosticSeverityOverrides": {
         "reportMissingModuleSource": "none"
     },
     "python.terminal.activateEnvironment": false,
-    "micropico.openOnStart": true,
+    "micropico.openOnStart": false,
     "python.analysis.typeshedPaths": [
         "~/.micropico-stubs/included"
     ],
     "python.analysis.extraPaths": [
         "~/.micropico-stubs/included"
     ],
-    "micropico.syncFolder": "projects/tds_probe",
+    "micropico.syncFolder": "micropython",
     "micropico.additionalSyncFolders": [
-        "lib",
-        "projects/tds_temp_probe"
-    ]
+        "micropython/projects/tds_temp_probe",
+        "micropython/projects/ui_mvp"
+    ],
+    "micropico.noSoftResetOnRun": false,
+    "micropico.softResetAfterUpload": false
 }

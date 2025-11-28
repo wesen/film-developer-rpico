@@ -302,6 +302,7 @@ def main() -> None:
     except Exception:
         from lib.input import Input as InputLike
     from lib.temp import TempNonBlocking
+    from lib.tds import TDSProbe
     from lib.ui import UI
     d = Display(spi_baudrate=1_000_000)
     try:
@@ -311,7 +312,8 @@ def main() -> None:
         # Fallback to polling signature
         i = InputLike(debounce_ms=40, debug=True)
     t = TempNonBlocking()
-    ui = UI(d, i, t, enable_temp=True)
+    tds_probe = TDSProbe()
+    ui = UI(d, i, t, enable_temp=True, tds=tds_probe)
     while True:
         try:
             ui.handle()

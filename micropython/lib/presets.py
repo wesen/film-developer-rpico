@@ -1,9 +1,29 @@
 import json
 
+try:
+    import os
+except ImportError:
+    os = None
 
-def load_presets(path: str = "data/presets.json") -> list:
+_DEFAULT_PRESETS_PATH = None
+
+
+def _resolve_default_path() -> str:
+    global _DEFAULT_PRESETS_PATH
+    if _DEFAULT_PRESETS_PATH is None:
+        if os and hasattr(os, "path"):
+            base_dir = os.path.dirname(__file__)
+            _DEFAULT_PRESETS_PATH = os.path.join(os.path.dirname(base_dir), "data", "presets.json")
+        else:
+            # MicroPython path fallback (data/ next to lib/)
+            _DEFAULT_PRESETS_PATH = "data/presets.json"
+    return _DEFAULT_PRESETS_PATH
+
+
+def load_presets(path: str | None = None) -> list:
+    target = path or _resolve_default_path()
     try:
-        with open(path, "r") as f:
+        with open(target, "r") as f:
             data = json.load(f)
         presets = data.get("presets", [])
         return presets
