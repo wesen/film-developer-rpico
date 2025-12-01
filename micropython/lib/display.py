@@ -21,9 +21,9 @@ class Display:
             mosi=Pin(19),
         )
         # SH1107 pins: DC=GP20, CS=GP17, RST=GP21
-        # rotation="cw" maps 128x64 logical buffer to 64x128 physical panel.
+        # rotation="cw180" maps 128x64 logical buffer to 64x128 physical panel and flips it 180°.
         # mirror=False to avoid mirrored characters; set True if hardware wiring mirrors X.
-        self.dev = SH1107(width=128, height=64, spi=self.spi, dc=Pin(20), cs=Pin(17), rst=Pin(21), rotation="cw", mirror=False)
+        self.dev = SH1107(width=128, height=64, spi=self.spi, dc=Pin(20), cs=Pin(17), rst=Pin(21), rotation="cw180", mirror=False)
         self.clear()
 
     def clear(self) -> None:

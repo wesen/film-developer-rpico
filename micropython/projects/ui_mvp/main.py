@@ -328,6 +328,46 @@ def main() -> None:
             break
 
         
+def main_cs_probe(low_ms: int = 2000, high_ms: int = 2000, log_every: int = 10, settle_ms: int = 100) -> None:
+    """
+    Manually drive the OLED CS line (GP17) to verify it can reach GND without the SPI driver.
+    Also parks the rest of the display pins in known states so nothing else interferes.
+    """
+    cs = Pin(17, Pin.OUT, value=1)
+    sck = Pin(18, Pin.OUT, value=0)
+    mosi = Pin(19, Pin.OUT, value=0)
+    dc = Pin(20, Pin.OUT, value=0)
+    rst = Pin(21, Pin.OUT, value=1)
+
+    # Park the companion pins; useful when probing with a scope/logic analyzer.
+    _ = (sck, mosi, dc, rst)
+    print(
+        "cs_pin_probe: driving CS on GP17 low/high for {}ms/{}ms. "
+        "Ctrl+C to stop.".format(low_ms, high_ms)
+    )
+    print("cs_pin_probe: SCK=GP18, MOSI=GP19, DC=GP20 held low; RST=GP21 held high.")
+    time.sleep_ms(settle_ms)
+    toggles = 0
+    try:
+        while True:
+            cs.value(0)
+            time.sleep_ms(low_ms)
+            cs.value(1)
+            time.sleep_ms(high_ms)
+            toggles += 1
+            if log_every and toggles % log_every == 0:
+                print(
+                    "cs_pin_probe: toggles={} low={}ms high={}ms cs_state={}".format(
+                        toggles, low_ms, high_ms, cs.value()
+                    )
+                )
+    except KeyboardInterrupt:
+        pass
+    finally:
+        cs.value(1)
+        print("cs_pin_probe: exit after {} toggles".format(toggles))
+
+
 def main3():
     import uasyncio as asyncio
     from lib.test_async_button_demo import run_async_button_demo3

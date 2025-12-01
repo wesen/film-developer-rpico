@@ -1,5 +1,5 @@
 {
-    "python.languageServer": "Pylance",
+    "python.languageServer": "None",
     "python.analysis.typeCheckingMode": "basic",
     "python.analysis.diagnosticSeverityOverrides": {
         "reportMissingModuleSource": "none"
@@ -13,14 +13,6 @@
         "~/.micropico-stubs/included"
     ],
     "micropico.syncFolder": "micropython",
-    "micropico.additionalSyncFolders": [
-        "micropython/projects/tds_temp_probe",
-        "micropython/projects/ui_mvp",
-        "micropython/projects/lcd_test",
-        "micropython/projects/button_test",
-        "micropython/projects/button_test_standalone",
-        "micropython/projects/usart_test"
-    ],
     "micropico.noSoftResetOnRun": false,
-    "micropico.softResetAfterUpload": false
+    "micropico.softResetAfterUpload": true
 }

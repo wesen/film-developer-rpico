@@ -36,7 +36,8 @@ class SH1107:
         self.cs = cs
         self.rst = rst
         # rotation: "none" for 128x64 native panels,
-        #           "cw" to rotate logical 128x64 buffer to a physical 64x128 panel (90° clockwise)
+        #           "cw" rotates logical 128x64 buffer to a physical 64x128 panel (90° clockwise),
+        #           "cw180" rotates the same as "cw" but flips 180° for upside-down installs.
         self.rotation = rotation
         self.mirror = mirror
 
@@ -107,6 +108,27 @@ class SH1107:
                     line[xp] = b
                 # Optional horizontal mirror at the panel level can be handled by SEG_REMAP,
                 # so do not reverse 'line' here. Rely on _init() mirror setting.
+                self._write_data(line)
+            return
+
+        if self.rotation == "cw180":
+            # 90° clockwise rotation plus 180° flip to account for inverted panel mounting.
+            phys_width = 64
+            phys_pages = 128 // 8  # 16 pages
+            for page in range(phys_pages):
+                self._write_cmd(_SET_PAGE | page)
+                self._write_cmd(_SET_COL_LOW | 0x00)
+                self._write_cmd(_SET_COL_HIGH | 0x00)
+                line = bytearray(phys_width)
+                for xp in range(phys_width):
+                    b = 0
+                    yl = xp
+                    for bit in range(8):
+                        yp = page * 8 + bit
+                        xl = (self.width - 1) - yp
+                        if self.fb.pixel(xl, yl):
+                            b |= (1 << bit)
+                    line[xp] = b
                 self._write_data(line)
             return
 

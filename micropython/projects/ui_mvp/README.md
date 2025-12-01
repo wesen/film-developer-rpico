@@ -48,3 +48,18 @@ Bottom edge = USB connector facing up                           │
 
 For host testing, run `python3 -m micropython.projects.ui_mvp.main` (requires `machine` stubs or mocks).
 
+## Manual CS Pin Probe
+
+If you need to observe the OLED chip-select (GP17) without the SPI driver fighting you, call
+`main_cs_probe()` from `micropython/projects/ui_mvp/main.py`. It parks SCK/MOSI/DC low, keeps RST high,
+and repeatedly drives CS low/high for long, configurable dwell times so you can watch the line with a DMM or scope.
+
+Example REPL session (after copying the project to the Pico):
+
+```
+>>> import main as app  # or projects.ui_mvp.main when running on host
+>>> app.main_cs_probe(low_ms=3000, high_ms=1000)
+```
+
+Press `Ctrl+C` to stop; the helper will release CS high before returning.
+
