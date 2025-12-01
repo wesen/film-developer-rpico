@@ -38,11 +38,12 @@ class UI:
     # Development stages (timer)
     STAGES = ("developer", "stop_bath", "fixer", "wash")
  
-    def __init__(self, display: Display, input_dev: Input, temp: Temp, enable_temp: bool = True) -> None:
+    def __init__(self, display: Display, input_dev: Input, temp: Temp, enable_temp: bool = True, tds=None) -> None:
         self.display = display
         self.input = input_dev
         self.temp = temp
         self.enable_temp = enable_temp
+        self.tds = tds
  
         self.state = self.S_SPLASH
         self.splash_start_ms = time.ticks_ms()
@@ -97,17 +98,55 @@ class UI:
     def _render_header(self, title: str) -> None:
         self.display.text_at(0, 0, title[:16])
  
-    def _render_temp_line(self, row: int) -> None:
-        if not self.enable_temp:
-            txt = "Temp: --.-C"
-        else:
-            # Prefer non-blocking getter if available
+    def _temp_value(self, allow_blocking: bool = True):
+        if not self.enable_temp or self.temp is None:
+            return None
+        getter = getattr(self.temp, "get_c", None)
+        if callable(getter):
             try:
-                c = self.temp.get_c()
+                c = getter()
+                if c is not None or not allow_blocking:
+                    return c
             except Exception:
-                c = self.temp.read_c()
-            txt = "Temp: --.-C" if c is None else "Temp: {:>4.1f}C".format(c)
+                if not allow_blocking:
+                    return None
+        if not allow_blocking:
+            return None
+        reader = getattr(self.temp, "read_c", None)
+        if callable(reader):
+            try:
+                return reader()
+            except Exception:
+                return None
+        return None
+
+    def _get_tds_reading(self):
+        if self.tds is None:
+            return None
+        getter = getattr(self.tds, "get_reading", None)
+        if not callable(getter):
+            return None
+        try:
+            return getter()
+        except Exception:
+            return None
+
+    def _render_temp_line(self, row: int) -> None:
+        c = self._temp_value()
+        txt = "Temp: --.-C" if c is None else "Temp: {:>4.1f}C".format(c)
         self.display.text_at(row, 0, txt[:16])
+
+    def _render_temp_tds_line(self, row: int) -> None:
+        temp_txt = "--.-"
+        c = self._temp_value()
+        if c is not None:
+            temp_txt = "{:>4.1f}".format(c)
+        reading = self._get_tds_reading()
+        tds_txt = "----"
+        if reading and reading.get("tds") is not None:
+            tds_txt = "{:>4.0f}".format(reading["tds"])
+        line = "T:{} TDS:{}".format(temp_txt, tds_txt)
+        self.display.text_at(row, 0, line[:16])
  
     # ----------------------------
     # Render screens
@@ -131,7 +170,7 @@ class UI:
             d.text_at(2, 0, self._marquee_text(label, 16))
             planned = format_mmss(self.timer.get_planned_sec())
             d.text_at(3, 0, "Timer: {}".format(planned)[:16])
-            self._render_temp_line(4)
+            self._render_temp_tds_line(4)
             self._draw_buttons("STA", "MEN", "    ")  # START / MENU
  
         elif self.state == self.S_MENU:
@@ -214,7 +253,7 @@ class UI:
             self._render_header("SYSTEM INFO")
             d.text_at(2, 0, "FW: v0.0.1")
             d.text_at(3, 0, "Uptime: --:--")
-            self._render_temp_line(4)
+            self._render_temp_tds_line(4)
             self._draw_buttons("   ", "   ", "BACK")
  
         elif self.state in (self.S_TIMER, self.S_PAUSED):
@@ -247,7 +286,7 @@ class UI:
                 except Exception:
                     pass
             # Temperature (non-blocking)
-            self._render_temp_line(5)
+            self._render_temp_tds_line(5)
             # LED pattern: snake normally; blink-all in overtime
             if self.leds is not None:
                 try:
@@ -263,7 +302,7 @@ class UI:
             self._render_header("DEVELOP DONE!")
             d.text_at(2, 0, "Run: #YYYY-MMDD")
             d.text_at(3, 0, "Stages: 4/4  ")
-            self._render_temp_line(4)
+            self._render_temp_tds_line(4)
             self._draw_buttons("   ", "MEN", "    ")
  
         d.show()
@@ -279,10 +318,18 @@ class UI:
             self.state = self.S_DONE
  
     def handle(self) -> None:
+        temp_for_tds = None
         # Non-blocking temperature polling (if supported)
         if self.enable_temp and hasattr(self.temp, "poll"):
             try:
                 self.temp.poll()
+            except Exception:
+                pass
+        if self.enable_temp:
+            temp_for_tds = self._temp_value(allow_blocking=False)
+        if self.tds is not None and hasattr(self.tds, "poll"):
+            try:
+                self.tds.poll(temp_for_tds)
             except Exception:
                 pass
         for e in self.input.read():
